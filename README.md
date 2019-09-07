@@ -9,5 +9,5 @@ Analysis done by plotting time trends of:
 - Greenhouse Gas Emission (NO, CH4)  
 - CO2 Emission due to solid, liquid and gas fuel consumption  
 - Number of wildfires  
-- Rainfall    
-Correlation plot drawn b/w variables
+- Rainfall  
+- Correlation plot drawn b/w variables
