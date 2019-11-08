@@ -10,4 +10,11 @@ Analysis done by plotting time trends of:
 - CO2 Emission due to solid, liquid and gas fuel consumption  
 - Number of wildfires  
 - Rainfall  
-- Correlation plot drawn b/w variables
+- Correlation plot drawn b/w variables  
+
+## Assignment 4
+Survival Analysis of different groups  
+Analysis has been done by:  
+- Plotting Kaplan Meier Survival Curve  
+- Log Rank Test  
+Data used is taken from http://sphweb.bumc.bu.edu/otlt/MPH-Modules/BS/BS704_Survival/BS704_Survival_print.html
