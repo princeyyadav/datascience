@@ -12,6 +12,9 @@ Analysis done by plotting time trends of:
 - Rainfall  
 - Correlation plot drawn b/w variables  
 
+## Assignment 2
+Theory assignment on Linear Algebra, Probability & Statistics  
+
 ## Assignment 4
 Survival Analysis of different groups  
 Reference: http://sphweb.bumc.bu.edu/otlt/MPH-Modules/BS/BS704_Survival/BS704_Survival_print.html  
