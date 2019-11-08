@@ -1,0 +1,177 @@
+---
+title: "A4 Survival Analysis"
+author: "Princey"
+date: "11/8/2019"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Question 1
+
+```{r, echo=TRUE}
+# load libraries
+library(ggplot2)
+
+### creating a dataframe representing life table ###
+
+create_dataframe <- function(cols=4, rows, time, nt, dt, ct){
+  df <- data.frame(matrix(ncol = cols+1, nrow = rows))
+  colnames(df) = c("Time","Number at risk(Nt)","Number of deaths(Dt)","Number Censored(Ct)","Survival Probability")
+
+  df[,"Time"]=time
+  df[,"Number at risk(Nt)"]=nt
+  df[,"Number of deaths(Dt)"]=dt
+  df[,"Number Censored(Ct)"]=ct
+  
+  df[1,"Survival Probability"]=1
+  return(df)
+}
+
+create_dataframe2 <- function(cols, rows, time, nt, ot){
+  df <- data.frame(matrix(ncol = cols+1, nrow = rows))
+  colnames(df) = c("Time","Number at risk(Nt)","Number of events(Ot)","Survival Probability")
+  
+  df[,"Time"]=time
+  df[,"Number at risk(Nt)"]=nt
+  df[,"Number of events(Ot)"]=ot
+  df[1,"Survival Probability"]=1
+  return(df)
+}
+
+### compute survival probability ###
+compute_survival_prob <- function(df){
+  rows=dim(df)[1]
+  
+  for(i in 2:rows){
+    df[i,ncol(df)]=df[i-1,ncol(df)]*((df[i,2]-df[i,3])/df[i,2])
+  }
+  return(df)
+}
+
+### Plotting KM survival plot for two groups###
+
+plot_KM_chart <- function(df1, df2){
+
+  df1[,"median"]=0.5
+  
+  ggplot() + 
+    geom_step(data=df1, aes(`Time`,`Survival Probability`,colour="Group 1"))+
+    geom_line(data=df1, aes(`Time`,`median`,colour="median survival prob"), linetype = "dashed")+
+    
+    geom_step(data=df2, aes(`Time`,`Survival Probability`,colour="Group 2"))+
+
+    scale_colour_manual(breaks=c("Group 1","Group 2","median survival prob"),
+                        values=c("black","blue","red"))+
+    ggtitle("Survival in Each Group")+
+    labs(x="Time")
+}
+
+### logrank test ###
+logrank_test <- function(df1,df2){
+  df3=data.frame(matrix(nrow=nrow(df1),ncol=5))
+  colnames(df3)=c("Time","Nt","Ot","E1t","E2t")
+  df3[,"Time"]=df1[,"Time"]
+  df3[,"Nt"]=df1[,"Number at risk(Nt)"]+df2[,"Number at risk(Nt)"]
+  df3[,"Ot"]=df1[,"Number of events(Ot)"]+df2[,"Number of events(Ot)"]
+  df3[,"E1t"]=df1[,"Number at risk(Nt)"]*(df3[,"Ot"]/df3[,"Nt"])  
+  df3[,"E2t"]=df2[,"Number at risk(Nt)"]*(df3[,"Ot"]/df3[,"Nt"]) 
+  chi1=((sum(df1$`Number of events(Ot)`)-sum(df3$E1t))^2)/sum(df3$E1t)
+  chi2=((sum(df2$`Number of events(Ot)`)-sum(df3$E2t))^2)/sum(df3$E2t)
+  chi_square=chi1+chi2
+  return(chi_square)
+}
+
+```
+
+## Question 1
+
+```{r, echo=TRUE}
+time=c(8,12,14,21,26,27,28,33,41)
+n1t=c(10,8,7,5:0)
+o1t=c(1,1,1,1,1,1,0,0,0)
+
+n2t=c(10,10,10,10,8,8,8,7,5)
+o2t=c(0,0,0,0,0,0,1,1,1)
+
+df1=create_dataframe2(3,9,time,n1t,o1t)
+df2=create_dataframe2(3,9,time,n2t,o2t)
+df1=compute_survival_prob(df1)
+df1[nrow(df1),ncol(df1)]=0
+df2=compute_survival_prob(df2)
+plot_KM_chart(df1,df2)
+```
+
+```{r, echo=TRUE}
+logrank_test(df1,df2)
+```
+The logrank value obtained for the two datasets is greater than 3.84, thus we reject our null hypothesis. Meaning, the two groups have different distribution.
+
+```{r}
+### Report median survival for the two groups ###
+df1$Time[which(df1$`Survival Probability`>0.45 &df1$`Survival Probability`<0.55)]
+df2$Time[which(df2$`Survival Probability`>0.45 &df2$`Survival Probability`<0.55)]
+```
+Survival time is the time at which survival probability = 0.5
+For group 1, median survival time = 26 yrs
+While, for group 2 (Where the patients were treated before surgery), the median survival isn't achieved during the study.
+
+## Question 2
+
+```{r}
+n=300
+l1 = 1
+l2 = 2
+t1 = rexp(n,l1)
+t2 = rexp(n,l2)
+t1 = as.integer(t1*100)
+t2 = as.integer(t2*100)
+t1 = unique(sort(t1))[1:100]
+t2 = unique(sort(t2))[1:100]
+
+set.seed(10)
+c1 = as.vector(sample(c(1,0), size = 100, replace = TRUE, prob = c(0.1, 0.9)))
+c2 = as.vector(sample(c(1,0), size = 100, replace = TRUE, prob = c(0.1, 0.9)))
+
+d1 = as.vector(sample(c(0,1,2), size = 100, replace = TRUE, prob = c(0.5, 0.4,0.1)))
+d2 = as.vector(sample(c(0,1,2), size = 100, replace = TRUE, prob = c(0.7, 0.2,0.1)))
+
+# calculating number of people at risk N(t+1) = N(t)-D(t)-C(t)
+n1 = c(100,replicate(99,0))
+n2 = c(100,replicate(99,0))
+
+compute_risk <- function(nt, dt, ct){
+  for (i in 2:length(nt)){
+    nt[i]=nt[i-1]-dt[i-1]-ct[i-1]
+  }
+  return(nt)
+}
+
+n1 = compute_risk(n1,d1,c1)
+n2 = compute_risk(n2,d2,c2)
+
+# create dataframe
+df_1=create_dataframe2(3,100,t1,n1,d1)
+df_2=create_dataframe2(3,100,t2,n2,d2)
+
+# compute survival probability
+df_1=compute_survival_prob(df_1)
+df_2=compute_survival_prob(df_2)
+
+plot_KM_chart(df_1,df_2)
+```
+
+```{r}
+chi_square=logrank_test(df_1,df_2)
+chi_square
+```
+Null hypothesis: The two distributions are same. 
+The chi square value we got from logrank test is greater than 3.84, thus we reject our null hypothesis. And thus the two groups belong to different distributions.
+```{r}
+df_1$Time[78]
+df_2$Time[which(df_2$`Survival Probability`==0.5)]
+```
+The median survival time for the first group is 95.
+And, for the second group median survival time hasn't been achieved.
